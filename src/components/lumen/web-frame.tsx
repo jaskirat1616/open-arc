@@ -1,11 +1,14 @@
 "use client";
 
+import { rememberIcon } from "@/lib/favicons";
 import { useEffect, useRef, useState } from "react";
 
 type GuestView = HTMLElement & {
   src: string;
   loadURL: (url: string) => Promise<void>;
   getURL: () => string;
+  executeJavaScript: (code: string) => Promise<unknown>;
+  removeInsertedCSS: (key: string) => Promise<void>;
   canGoBack: () => boolean;
   canGoForward: () => boolean;
   goBack: () => void;
@@ -68,10 +71,10 @@ export function WebFrame({
   onHistory: (state: { back: boolean; forward: boolean }) => void;
 }) {
   const ref = useRef<GuestView | null>(null);
-  const urlRef = useRef(url);
+
   const loadedUrl = useRef(url);
   const [initialUrl] = useState(url);
-  const boostRef = useRef(boostCss);
+  const [documentId, setDocumentId] = useState(0);
   const navigateRef = useRef(onNavigate);
   const titleRef = useRef(onTitle);
   const historyRef = useRef(onHistory);
@@ -79,8 +82,8 @@ export function WebFrame({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    urlRef.current = url;
-    boostRef.current = boostCss;
+
+
     navigateRef.current = onNavigate;
     titleRef.current = onTitle;
     historyRef.current = onHistory;
@@ -100,16 +103,35 @@ export function WebFrame({
       }
     };
 
-    const applyBoost = () => {
-      const css = boostRef.current.trim();
-      if (!css) return;
-      void view.insertCSS(css).catch(() => undefined);
+    // Decode inside the sandboxed page, with its own CSP, cookie jar and CORS
+    // rules. Only a bounded PNG can ever reach the browser toolbar.
+    const onIcon = async (event: Event) => {
+      const urls = (event as Event & { favicons?: string[] }).favicons ?? [];
+      const page = view.getURL();
+      for (const candidate of urls.slice(0, 3)) {
+        if (candidate.length > 32768 || !/^(https?:|data:image\/)/i.test(candidate)) continue;
+        try {
+          const png = await view.executeJavaScript(`(async () => {
+            const image = new Image();
+            image.crossOrigin = "anonymous";
+            image.referrerPolicy = "no-referrer";
+            image.src = ${JSON.stringify(candidate)};
+            await image.decode();
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 32;
+            canvas.getContext("2d").drawImage(image, 0, 0, 32, 32);
+            return canvas.toDataURL("image/png");
+          })()`);
+          if (view.isConnected && view.getURL() === page) rememberIcon(page, png);
+          return;
+        } catch { /* Some sites serve icons that forbid cross-origin use. */ }
+      }
     };
 
     const onReady = () => {
       setStatus(current => current === "error" ? current : "ready");
 
-      applyBoost();
+      setDocumentId(id => id + 1);
       reportHistory();
     };
 
@@ -141,6 +163,7 @@ export function WebFrame({
       reportHistory();
     };
 
+    view.addEventListener("page-favicon-updated", onIcon);
     view.addEventListener("dom-ready", onReady);
     view.addEventListener("did-navigate", onNavigateEvent);
     view.addEventListener("did-navigate-in-page", onNavigateEvent);
@@ -151,6 +174,7 @@ export function WebFrame({
 
     return () => {
       frames.delete(tabId);
+      view.removeEventListener("page-favicon-updated", onIcon);
       view.removeEventListener("dom-ready", onReady);
       view.removeEventListener("did-navigate", onNavigateEvent);
       view.removeEventListener("did-navigate-in-page", onNavigateEvent);
@@ -184,19 +208,15 @@ export function WebFrame({
   }, [url]);
 
   useEffect(() => {
-    const ignoreAbort = (event: PromiseRejectionEvent) => {
-      const message = event.reason instanceof Error ? event.reason.message : String(event.reason ?? "");
-      if (message.includes("(-3)") || message.includes("ERR_ABORTED")) event.preventDefault();
-    };
-    window.addEventListener("unhandledrejection", ignoreAbort);
-    return () => window.removeEventListener("unhandledrejection", ignoreAbort);
-  }, []);
-
-  useEffect(() => {
     const view = ref.current;
-    if (!view || !boostCss.trim()) return;
-    void view.insertCSS(boostCss).catch(() => undefined);
-  }, [boostCss]);
+    if (!view || !documentId || !boostCss.trim() || view.getURL() !== url) return;
+    const injected = view.insertCSS(boostCss).catch(() => null);
+    return () => {
+      void injected.then(key => {
+        if (key && view.isConnected) return view.removeInsertedCSS(key);
+      }).catch(() => undefined);
+    };
+  }, [boostCss, documentId, url]);
 
   return (
     <div className="relative h-full w-full bg-white">

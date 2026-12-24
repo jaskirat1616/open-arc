@@ -697,6 +697,7 @@ export function titleForUrl(url: string) {
     const query = new URLSearchParams(url.slice("arc:search?".length)).get("q");
     return query ? `Search · ${query}` : "Search";
   }
+  if (url === "arc:resources") return "UI resources";
   if (url === "arc:history") return "History";
   if (url === "arc:archive") return "Archive";
   if (url === "arc:notes") return "Notes";
@@ -720,6 +721,7 @@ const INTERNAL = new Set([
   "arc:easels",
   "arc:boosts",
   "arc:library",
+  "arc:resources",
 ]);
 
 export function resolveInput(raw: string): { url: string; title: string } | null {

@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useSiteIcon } from "@/lib/favicons";
+import { Boxes } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 function Glyph({ children, className }: { children: ReactNode; className?: string }) {
@@ -144,14 +146,17 @@ function safeHost(url: string) {
 }
 
 export function SiteIcon({ url, title }: { url: string; title: string }) {
-  if (url === "arc:new" || title === "New tab") return <ActionIcon kind="new" />;
-  if (url.startsWith("arc:search") || title.startsWith("Search")) return <ActionIcon kind="search" />;
+  const icon = useSiteIcon(url);
+  if (icon) return <span aria-hidden className="site-favicon" style={{ backgroundImage: `url("${icon}")` }}/>;
+  if (url === "arc:resources") return <Boxes className="size-4 shrink-0" />;
+  if (url === "arc:new") return <ActionIcon kind="new" />;
+  if (url.startsWith("arc:search")) return <ActionIcon kind="search" />;
   if (url === "arc:library") return <ActionIcon kind="library" />;
   if (url === "arc:archive") return <ActionIcon kind="archive" />;
   if (url === "arc:easels") return <ActionIcon kind="jam" />;
-  if (url === "arc:history" || title === "History") return <ActionIcon kind="search" />;
-  if (url === "arc:boosts" || title === "Boosts") return <ActionIcon kind="boost" />;
-  if (url === "arc:notes" || title === "Notes") {
+  if (url === "arc:history") return <ActionIcon kind="search" />;
+  if (url === "arc:boosts") return <ActionIcon kind="boost" />;
+  if (url === "arc:notes") {
     return (
       <Glyph>
         <Svg>
@@ -179,12 +184,11 @@ export function SiteIcon({ url, title }: { url: string; title: string }) {
   if (host === "github.com") {
     return <span aria-hidden className="site-letter github-mark">GH</span>;
   }
-  return (
-    <Glyph>
-      <Svg>
-        <circle cx="12" cy="12" r="7.2" />
-        <path d="M4.8 12h14.4M12 4.8c2.2 2.2 3.3 4.6 3.3 7.2S14.2 17 12 19.2C9.8 17 8.7 14.6 8.7 12S9.8 7 12 4.8z" />
-      </Svg>
-    </Glyph>
+  if (host === "youtube.com" || host.endsWith(".youtube.com")) return (
+    <svg viewBox="0 0 24 18" aria-hidden className="size-4 shrink-0"><rect width="24" height="18" rx="5" fill="#fa0035"/><path d="M10 5v8l7-4z" fill="white"/></svg>
   );
+  const hue = Array.from(host).reduce((v, c) => (v * 31 + c.charCodeAt(0)) % 360, 0);
+  return <span aria-hidden className="site-letter" style={{ background: `hsl(${hue} 48% 39%)`, color: "white", fontSize: 11 }}>
+    {(host || title).slice(0, 1).toUpperCase()}
+  </span>;
 }

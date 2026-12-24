@@ -566,6 +566,11 @@ export function BrowserApp() {
         else if (mobileNav) setMobileNav(false);
         return;
       }
+      if (meta && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        actionRef.current.openPalette();
+        return;
+      }
       if (meta && !event.shiftKey && event.key.toLowerCase() === "t") {
         event.preventDefault();
         if (focused?.url !== NEW_TAB) {
@@ -741,6 +746,7 @@ export function BrowserApp() {
     };
     add({ id: "toolbar", label: focusMode ? "Show tabs and toolbar" : "Hide tabs and toolbar",
       hint: apple ? "⌘⇧F" : "Ctrl+Shift+F", run: () => { toggleToolbar(); setPaletteOpen(false); } });
+    add({ id: "resources", label: "UI resources", hint: "Icons, color, type and components", run: () => go("arc:resources") });
     add({ id: "library", label: "Library", hint: "Archive, Notes, Easels, Boosts", run: () => openUrl("arc:library") });
     add({ id: "settings", label: "Search settings", hint: "Privacy and suggestions", run: () => {
       setPaletteOpen(false);
@@ -909,6 +915,10 @@ export function BrowserApp() {
             run: () => go(suggestion),
           });
         });
+    }
+    if (query && "ui resources".startsWith(query) || query === "resources") {
+      const match = items.findIndex(item => item.id === "resources");
+      if (match > 0) items.unshift(...items.splice(match, 1));
     }
     return items.slice(0, 16);
   })();
@@ -2127,6 +2137,7 @@ export function BrowserApp() {
           <ul className="space-y-2 text-sm">
             {[
               [apple ? "⌘T" : "Ctrl+T", "Command Bar"],
+              [apple ? "⌘K" : "Ctrl+K", "Command Bar in current tab"],
               ["Ctrl+Tab", "Next tab"],
               [apple ? "⌘L" : "Ctrl+L", "Address"],
               [apple ? "⌘F" : "Ctrl+F", "Find in page"],

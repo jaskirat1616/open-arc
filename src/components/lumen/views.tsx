@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Resources } from "./resources";
 import { Discover } from "./discover";
 import { ArrowRight, Clock3, Star } from "lucide-react";
 import { SiteIcon } from "@/components/lumen/icons";
@@ -365,6 +366,7 @@ export function PageView({
   if (tab.url.startsWith("arc:search?")) {
     return <SearchView key={tab.url} url={tab.url} onOpen={onOpen} />;
   }
+  if (tab.url === "arc:resources") return <Resources onOpen={onOpen} />;
   if (tab.url === "arc:history") {
     return (
       <LibraryView
@@ -410,6 +412,7 @@ export function PageView({
           { id: "notes", title: "Notes", url: "arc:notes", meta: "Writing" },
           { id: "easels", title: "Jam board", url: "arc:easels", meta: "Sketch and stickies" },
           { id: "boosts", title: "Boosts", url: "arc:boosts", meta: "Site styles" },
+          { id: "resources", title: "UI resources", url: "arc:resources", meta: "Design and AI" },
           { id: "history", title: "History", url: "arc:history", meta: "Visited" },
         ]}
         onOpen={onOpen}

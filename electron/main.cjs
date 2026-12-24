@@ -281,7 +281,7 @@ app.whenReady().then(async () => {
         input.key === "F5" ||
         input.key === "F11" ||
         (input.alt && (input.key === "ArrowLeft" || input.key === "ArrowRight")) ||
-        (mod && ["l", "t", "w", "r", "d", "s", "f", "\\", "=", "+", "-", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(key)) ||
+        (mod && ["l", "k", "t", "w", "r", "d", "s", "f", "\\", "=", "+", "-", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"].includes(key)) ||
         (mod && input.shift && ["s", "c", "n", "t", "f"].includes(key));
       if (!browserKey) return;
       event.preventDefault();

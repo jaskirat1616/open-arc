@@ -9,6 +9,8 @@ A desktop browser for macOS, Windows and Linux. Organize tabs in Spaces, compare
 ## Getting started
 
 - Type an address or search term on the start page. Choose Google, DuckDuckGo, or Bing in **Search settings**.
+- Open **UI resources** to filter design tools by category, select references, and copy a Markdown brief for an AI agent or teammate. With nothing selected, **Copy for agent** copies the filtered list. No agent is contacted.
+- Tabs use site-provided icons, decoded inside each web page. When a site blocks its icon, Open Arc shows a local fallback.
 - Choose **Discover** to browse collections or pick a wallpaper. The backgrounds are bundled for offline use.
 - Click the arrow-in-panel button next to **More** to hide the top tabs and toolbar. Move the pointer to the top edge to reveal them temporarily. Click the button again to keep them visible. The choice stays with your profile.
 - Use **Stage** to compare tabs in a split. Drag Today tabs into folders or onto another Space. Change Space colors and typography by clicking its name.
@@ -17,6 +19,7 @@ A desktop browser for macOS, Windows and Linux. Organize tabs in Spaces, compare
 | Action | macOS | Windows and Linux |
 | --- | --- | --- |
 | New tab and command bar | ⌘T | Ctrl+T |
+| Command bar in the current tab | ⌘K | Ctrl+K |
 | Address bar | ⌘L | Ctrl+L |
 | Hide or show tabs and toolbar | ⌘⇧F | Ctrl+Shift+F |
 | Toggle sidebar | ⌘S | Ctrl+S |

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { ArrowUpRight, Compass, Images, X } from "lucide-react";
+import { ArrowUpRight, Boxes, Compass, Images, X } from "lucide-react";
 import { getBrowserSnapshot, subscribeBrowser, writeBrowserState } from "@/lib/lumen";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
@@ -38,6 +38,7 @@ export function Discover({ onOpen }: { onOpen: (url: string) => void }) {
         <button aria-label="Next wallpaper" title="Next wallpaper" onClick={() => wallpaper((index + 1) % collections.length)}>
           <Images size={17}/>
         </button>
+        <button className="start-resources" onClick={() => onOpen("arc:resources")}><Boxes size={16}/> UI resources</button>
         <a href="https://x.com/home" onClick={event => {
           event.preventDefault();
           onOpen("https://x.com/home");
@@ -50,6 +51,7 @@ export function Discover({ onOpen }: { onOpen: (url: string) => void }) {
             <DialogDescription>Explore a collection or choose a new background.</DialogDescription>
           </DialogHeader>
           <button aria-label="Close Discover" className="absolute top-5 right-5 rounded-full bg-muted p-2" onClick={() => setOpen(false)}><X size={18}/></button>
+          <button className="flex items-center gap-2 rounded-xl bg-muted p-3 text-sm font-medium" onClick={() => onOpen("arc:resources")}><Boxes size={16}/> UI resources for designers and AI agents <ArrowUpRight className="ml-auto" size={16}/></button>
           <div className="grid gap-5 sm:grid-cols-3">
             {collections.map(({ scene, title, links }, i) => (
               <section key={scene} className="min-w-0">
