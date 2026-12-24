@@ -1,0 +1,4 @@
+Open Arc 1.1.1
+
+To run from source, install Node.js 24 LTS or newer with npm, then double-click Open Arc.command.
+The first launch installs dependencies and builds the desktop interface.

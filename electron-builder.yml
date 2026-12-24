@@ -1,0 +1,29 @@
+icon: assets/icon.png
+appId: com.humonos.openarc
+productName: Open Arc
+directories:
+  output: release
+files:
+  - LICENSE
+  - THIRD_PARTY_NOTICES.txt
+  - electron/**/*.cjs
+  - out/**/*
+  - "!out/**/*.map"
+asar: true
+npmRebuild: false
+mac:
+  category: public.app-category.productivity
+  target: [zip, dmg]
+  hardenedRuntime: true
+  extendInfo:
+    NSMicrophoneUsageDescription: Allow microphone access for sites you approve.
+    NSCameraUsageDescription: Allow camera access for sites you approve.
+win:
+  target: [nsis]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  syncDesktopName: true
+  category: Network
+  target: [AppImage]
